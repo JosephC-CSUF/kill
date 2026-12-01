@@ -1,6 +1,7 @@
 {
   "name": "kill",
   "version": "0.1.0",
+  "homepae": "/semesterProject/kill/src/App.js",
   "private": true,
   "dependencies": {
     "@testing-library/dom": "^10.4.2",
