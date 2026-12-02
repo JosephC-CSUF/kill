@@ -3,7 +3,6 @@ import React from 'react';
   export default function feed() {
     return (
       <div>
-        {/* Hello world */}
         <div className="awesome" style={{border: '1px solid red'}}>
           <label htmlFor="name">Enter your na{'{'}% extends 'base.html' %{'}'}
             {'{'}% block title %{'}'} DIT - Feed {'{'}% endblock %{'}'}
@@ -23,7 +22,6 @@ import React from 'react';
                         OUT THIS FIELD
                       </div>
                     </div>
-                    {/* Anonymous toggle for backend compatibility hidden but default false */}
                     <input type="hidden" name="anon" defaultValue />
                     <div id="image-preview-container" style={{display: 'none', position: 'relative', marginTop: '0.5rem'}}>
                       <img id="image-preview" src style={{width: '100%', borderRadius: '8px', border: '2px solid var(--navy)', maxHeight: '250px', objectFit: 'contain', background: '#000'}} />
@@ -89,18 +87,11 @@ import React from 'react';
                   </div>
                 </div>
               </article>
-              {'{'}% else %{'}'}
               <div className="empty-state">
                 <p>No posts yet. Be the first to say something!</p>
               </div>
-              {'{'}% endfor %{'}'}
             </div>
-            {/* AJAX Post Submission + Flashy Animation (no page reload) */}
-            {/* Easter Egg Gravity Physics */}
-            <div id="easter-egg-btn" onclick="openClicker()">
-              <i data-lucide="zap" />
-            </div>
-            {'{'}% endblock %{'}'}me: </label>
+          </label>
           <input type="text" id="name" />
         </div>
         <p>Enter your HTML here</p>

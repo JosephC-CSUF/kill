@@ -1,6 +1,40 @@
 import React from 'react';
+import { useState, useEffect } from "react";
+import "./App.css";
 
-export default function Login(){
+const Login =({onLogin})=>{
+    const [username, setUsername] = useState('');
+    const [password, setPassword] = useState('');
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        // Perform login logic here
+        if (username === "user" && password === "password") {
+            onLogin(true);
+        } else {
+            alert("Invalid username or password");
+        }
+
+    };
+/*
+function Pathing() {
+  const [activePath, setActivePath] = useState(window.location.pathname);
+
+  useEffect(() => {
+    const handleLocationChange = () => {
+      setActivePath(window.location.pathname);
+    };
+
+    window.addEventListener('popstate', handleLocationChange);
+
+    return () => {
+      window.removeEventListener('popstate', handleLocationChange);
+    };
+  }, []);
+
+}*/
+
+/*export default function Login(){*/
   return (
       <div className="auth-container card">
           <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
@@ -8,14 +42,15 @@ export default function Login(){
               <p style={{ color: 'var(--text-secondary)' }}>Sign in to continue to DIT</p>
           </div>
 
-          <form method="post">
+          <form onSubmit={handleSubmit}>
               <div className="form-group">
                   <label htmlFor="username">Username</label>
-                  <input type="text" name="username" id="username" className="form-control" required autofocus />
+                  <input type="text" name="username" onChange={(e) => setUsername(e.target.value)}/*id="username" className="form-control" required autofocus*/ />
+                
               </div>
               <div className="form-group">
                   <label htmlFor="password">Password</label>
-                  <input type="password" name="password" id="password" className="form-control" required />
+                  <input type="password" name="password" onChange={(e) => setPassword(e.target.value)}/* id="password" className="form-control" required*/ />
               </div>
               <button type="submit" className="btn btn-secondary btn-block" style={{ marginTop: '1rem' }}>Login</button>
 
@@ -25,3 +60,5 @@ export default function Login(){
           </form>
       </div>
   )};
+
+  export default Login;

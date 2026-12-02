@@ -10,10 +10,6 @@ const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>
     <App />
-    <div main-content>
-      <Feed />
-      <div>This is where posts go</div>
-    </div>
   </React.StrictMode>
 );
 
