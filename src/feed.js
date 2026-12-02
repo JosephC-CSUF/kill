@@ -1,109 +1,86 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 
-  export default function feed() {
-    return (
-      <div>
-        {/* Hello world */}
-        <div className="awesome" style={{border: '1px solid red'}}>
-          <label htmlFor="name">Enter your na{'{'}% extends 'base.html' %{'}'}
-            {'{'}% block title %{'}'} DIT - Feed {'{'}% endblock %{'}'}
-            {'{'}% block content %{'}'}
-            {/* Composer */}
-            <div className="composer-section">
-              <div className="composer-wrapper">
-                <div className="composer-avatar">
-                  <img src="{{ userPFP }}" alt="Avatar" />
-                </div>
-                <div className="composer-body">
-                  <form action="/create" method="POST" id="compose-form" noValidate>
-                    <div style={{position: 'relative'}}>
-                      <textarea name="text" id="composer-text" className="composer-input" placeholder="Trumpet your thoughts..." autofocus rows={2} defaultValue={""} />
-                      <div id="custom-tooltip" style={{display: 'none', position: 'absolute', bottom: '80px', left: '15px', background: '#fff', border: '2px solid var(--navy)', padding: '0.5rem 1rem', color: 'var(--navy)', fontWeight: 800, fontSize: '0.85rem', boxShadow: '4px 4px 0px 0px var(--orange)', zIndex: 10}}>
-                        <i data-lucide="alert-circle" style={{width: '16px', height: '16px', marginRight: '5px', verticalAlign: 'sub'}} /> PLEASE FILL
-                        OUT THIS FIELD
-                      </div>
-                    </div>
-                    {/* Anonymous toggle for backend compatibility hidden but default false */}
-                    <input type="hidden" name="anon" defaultValue />
-                    <div id="image-preview-container" style={{display: 'none', position: 'relative', marginTop: '0.5rem'}}>
-                      <img id="image-preview" src style={{width: '100%', borderRadius: '8px', border: '2px solid var(--navy)', maxHeight: '250px', objectFit: 'contain', background: '#000'}} />
-                      <button type="button" onclick="clearImagePreview()" style={{position: 'absolute', top: '8px', right: '8px', background: 'rgba(0,0,0,0.6)', color: 'white', border: 'none', borderRadius: '50%', width: '28px', height: '28px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center'}}><i data-lucide="x" style={{width: '16px', height: '16px'}} /></button>
-                    </div>
-                    <div className="composer-actions">
-                      <div className="composer-tools">
-                        <button type="button" className="tool-btn" title="Image URL" onclick="const el = document.getElementById('image-url-input'); el.style.display = el.style.display === 'none' ? 'block' : 'none';"><i data-lucide="link" /></button>
-                        <button type="button" className="tool-btn" title="Upload Image" onclick="document.getElementById('image-file-input').click();"><i data-lucide="image" /></button>
-                      </div>
-                      <button type="button" id="senddit-btn" className="btn btn-primary">SEND'DIT</button>
-                    </div>
-                    <input type="url" name="image_url" id="image-url-input" className="composer-input" placeholder="Paste image URL here..." style={{display: 'none', minHeight: '40px', marginTop: '0.75rem', fontSize: '0.95rem', padding: '0.5rem 1rem'}} />
-                    <input type="file" name="image_file" id="image-file-input" accept="image/*" style={{display: 'none'}} />
-                  </form>
-                </div>
+import PostCard from './postcard';
+import { getPosts, createPost } from './storage';
+
+export default function Feed({ user }) {
+  const [posts, setPosts] = useState(getPosts);
+  const [busy, setBusy] = useState(false);
+  const [text, setText] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const [showImageUrl, setShowImageUrl] = useState(false);
+  const [preview, setPreview] = useState('');
+  const [message, setMessage] = useState('');
+  const fileInput = useRef(null);
+
+  function selectFile(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!['image/png','image/jpeg','image/gif','image/webp'].includes(file.type) || file.size > 2000000) {
+      setMessage('Choose a PNG, JPEG, GIF or WebP under 2 MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => setPreview(String(reader.result || ''));
+    reader.readAsDataURL(file);
+  }
+
+  function clearImagePreview() {
+    setPreview('');
+    setImageUrl('');
+    if (fileInput.current) fileInput.current.value = '';
+  }
+
+  async function submitPost(event) {
+    event.preventDefault();
+    if (!text.trim()) {
+      setMessage('PLEASE FILL OUT THIS FIELD');
+      return;
+    }
+    if (!user) { setMessage('Please log in to post.'); return; }
+    setBusy(true);
+    try {
+      const post = createPost({ text, image: preview || imageUrl });
+      setPosts(previous => [post, ...previous]);
+      setText(''); clearImagePreview(); setMessage('');
+    } catch (e) { setMessage(e.message); } finally { setBusy(false); }
+  }
+
+  return (
+    <>
+      <div className="composer-section">
+        <div className="composer-wrapper">
+          <div className="composer-avatar" aria-label="User avatar" />
+          <div className="composer-body">
+            <form id="compose-form" onSubmit={submitPost} noValidate>
+              <div style={{ position: 'relative' }}>
+                <textarea name="text" id="composer-text" className="composer-input" placeholder="Trumpet your thoughts..." autoFocus rows={2} value={text} onChange={(event) => setText(event.target.value)} />
+                {message && <div role="status" id="custom-tooltip" style={{ marginTop: '0.5rem', fontWeight: 700 }}>{message}</div>}
               </div>
-            </div>
-            <div className="feed-section">
-              {'{'}% for post in posts %{'}'}
-              <article className="post-card">
-                <div className="post-avatar">
-                  <a href="/@{{ post.owner_username }}">
-                    <img src="{{ post.owner_pfp }}" alt="Avatar" />
-                  </a>
+              <input type="hidden" name="anon" value="false" readOnly />
+              {(preview || imageUrl) && (
+                <div id="image-preview-container" style={{ position: 'relative', marginTop: '0.5rem' }}>
+                  <img id="image-preview" src={preview || imageUrl} alt="Post preview" style={{ width: '100%', borderRadius: '8px', border: '2px solid var(--navy)', maxHeight: '250px', objectFit: 'contain' }} />
+                  <button type="button" onClick={clearImagePreview} aria-label="Clear image preview" style={{ position: 'absolute', top: 8, right: 8 }}>×</button>
                 </div>
-                <div className="post-content">
-                  <div className="post-header">
-                    <a href="/@{{ post.owner_username }}" className="post-name-link">
-                      <span className="post-name">{'{'}{'{'} post.owner_displayname {'}'}{'}'}</span>
-                    </a>
-                    <span className="post-handle">@{'{'}{'{'} post.owner_username {'}'}{'}'}</span>
-                    <span className="post-dot">·</span>
-                    <a href="/@{{ post.owner_username }}/{{ post.snowflake }}" className="post-time">View</a>
-                    {'{'}% if post.reply_to %{'}'}
-                    <span className="post-replying-to" style={{marginLeft: 'auto'}}>Replying to #{'{'}{'{'} post.reply_to {'}'}{'}'}</span>
-                    {'{'}% endif %{'}'}
-                  </div>
-                  <a href="/@{{ post.owner_username }}/{{ post.snowflake }}" style={{textDecoration: 'none', color: 'inherit'}}>
-                    <div className="post-text">{'{'}{'{'} post.text {'}'}{'}'}</div>
-                  </a>
-                  {'{'}% if post.image and post.image != 'None' and post.image != '' %{'}'}
-                  <div className="post-media">
-                    <img src="{{ post.image }}" alt="Post attachment" onerror="this.style.display='none'" />
-                  </div>
-                  {'{'}% endif %{'}'}
-                  <div className="post-actions">
-                    <div className="action-item">
-                      <a href="/@{{ post.owner_username }}/{{ post.snowflake }}" className="action-btn" style={{color: 'inherit'}}><i className="icon" data-lucide="message-square" /></a>
-                      <span className="action-count">{'{'}{'{'} get_replies(post.snowflake) {'}'}{'}'}</span>
-                    </div>
-                    <div className="action-item">
-                      <button type="button" className="action-btn"><i className="icon" data-lucide="repeat" /></button>
-                      <span className="action-count">0</span>
-                    </div>
-                    <div className="action-item like-toggle-{{ post.snowflake }} {% if check_liked(post.snowflake) %}active-orange{% endif %}">
-                      <button type="button" className="action-btn" onclick="toggleLike({{ post.snowflake }})"><i className="icon" data-lucide="triangle" /></button>
-                      <span className="action-count" id="likes-{{ post.snowflake }}">{'{'}{'{'} get_likes(post.snowflake) {'}'}{'}'}</span>
-                    </div>
-                    <div className="action-item">
-                      <button type="button" className="action-btn"><i className="icon" data-lucide="share-2" /></button>
-                    </div>
-                  </div>
+              )}
+              <div className="composer-actions">
+                <div className="composer-tools">
+                  <button type="button" className="tool-btn" title="Image URL" onClick={() => setShowImageUrl(!showImageUrl)}>Link</button>
+                  <button type="button" className="tool-btn" title="Upload Image" onClick={() => fileInput.current?.click()}>Image</button>
                 </div>
-              </article>
-              {'{'}% else %{'}'}
-              <div className="empty-state">
-                <p>No posts yet. Be the first to say something!</p>
+                <button type="submit" disabled={busy} id="senddit-btn" className="btn btn-primary">SEND'DIT</button>
               </div>
-              {'{'}% endfor %{'}'}
-            </div>
-            {/* AJAX Post Submission + Flashy Animation (no page reload) */}
-            {/* Easter Egg Gravity Physics */}
-            <div id="easter-egg-btn" onclick="openClicker()">
-              <i data-lucide="zap" />
-            </div>
-            {'{'}% endblock %{'}'}me: </label>
-          <input type="text" id="name" />
+              {showImageUrl && <input type="url" name="image_url" id="image-url-input" className="composer-input" placeholder="Paste image URL here..." value={imageUrl} onChange={(event) => { setImageUrl(event.target.value); setPreview(''); }} style={{ minHeight: 40, marginTop: '0.75rem', fontSize: '0.95rem', padding: '0.5rem 1rem' }} />}
+              <input type="file" name="image_file" id="image-file-input" accept="image/*" ref={fileInput} onChange={selectFile} style={{ display: 'none' }} />
+            </form>
+          </div>
         </div>
-        <p>Enter your HTML here</p>
       </div>
-    );
-  };
+      <div className="feed-section">
+        {posts.length === 0 && <div className="empty-state"><p>No posts yet. Be the first to say something!</p></div>}
+        {posts.map(post => <PostCard key={post.id} post={post} user={user} />)}
+      </div>
+    </>
+  );
+}

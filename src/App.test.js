@@ -1,8 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import App from './App';
 
-test('renders learn react link', () => {
+test('renders DIT branding and feed composer', async () => {
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+  expect(screen.getByText('DIT')).toBeInTheDocument();
+  expect(screen.getByPlaceholderText('Trumpet your thoughts...')).toBeInTheDocument();
+  expect(await screen.findByText('No posts yet. Be the first to say something!')).toBeInTheDocument();
 });

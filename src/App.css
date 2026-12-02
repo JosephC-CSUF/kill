@@ -678,3 +678,7 @@ a {
   margin-top: 0.25rem;
   line-height: 1.4;
 }
+/* Additional page controls and optional dark theme. */
+.settings-container label, .profile-info label, .reply-composer label { display: block; margin: 12px 0; }
+.dit-dark { --bg-light: #18212e; --surface-light: #202b3b; --navy: #e4eaf2; --text-primary: #e4eaf2; --text-secondary: #b6c2d1; --border-color: #52647b; color: var(--text-primary); background: var(--bg-light); min-height: 100vh; }
+.dit-dark .post-card, .dit-dark .composer-section, .dit-dark .reply-composer, .dit-dark .settings-section, .dit-dark .card, .dit-dark .main-content, .dit-dark .form-control { background: var(--surface-light); color: var(--text-primary); }
