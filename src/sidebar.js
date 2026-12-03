@@ -26,7 +26,7 @@ export default function Sidebar() {
                   <a href="/" className="nav-item {% if request.path == '/' %}active{% endif %}">
                     <span>HOME</span>
                   </a>
-                  <a href="/explore" className="nav-item {% if request.path == '/explore' %}active{% endif %}">
+                  <a href="/explore.js" className="nav-item {% if request.path == '/explore' %}active{% endif %}">
                     <span>EXPLORE</span>
                   </a>
                   <a href="/replies.js" className="nav-item">
@@ -39,7 +39,7 @@ export default function Sidebar() {
                     <span>SETTINGS</span>
                   </a>
                   <a href="/login.js" className="nav-item" style={{marginTop: 'auto'}}>
-                    <span>LOGIN</span>
+                    <span>LOGOUT</span>
                   </a>
                 </nav>
                 <div className="sidebar-footer">

@@ -9,6 +9,11 @@ import Sidebar from './sidebar.js';
 
 const App = () => {
   const [url] = useState(window.location.href);
+  const [token, setToken] = useState();
+
+  if(!token){
+    return <Login setToken={setToken}/> 
+  }
 
   switch (url) {
     case "http://localhost:3000/feed.js":

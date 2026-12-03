@@ -1,12 +1,12 @@
 import React from 'react';
 
+
 export default function Register(){
   return (
         <div className="auth-container card">
           <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
               <h2 style={{ fontWeight: 800 }}>Welcome</h2>
               <p style={{ color: 'var(--text-secondary)' }}>Register to continue to DIT</p>
-              {/* <div className="error-msg">{{ error }}</div> */}
           </div>
 
           <form method="post">
