@@ -55,7 +55,7 @@ function Pathing() {
               <button type="submit" className="btn btn-secondary btn-block" style={{ marginTop: '1rem' }}>Login</button>
 
               <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>New here? <a href="/register" style={{ color: 'var(--orange)', fontWeight: 600 }}>Register instead</a></p>
+                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>New here? <a href="/register.js" style={{ color: 'var(--orange)', fontWeight: 600 }}>Register instead</a></p>
               </div>
           </form>
       </div>

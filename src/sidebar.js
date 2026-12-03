@@ -3,24 +3,6 @@ import { useState, useEffect } from "react";
 import "./App.css";
 
 
-function Pathing() {
-  
-  const [activePath, setActivePath] = useState(window.location.pathname);
-
-  useEffect(() => {
-    const handleLocationChange = () => {
-      setActivePath(window.location.pathname);
-    };
-
-    window.addEventListener('popstate', handleLocationChange);
-
-    return () => {
-      window.removeEventListener('popstate', handleLocationChange);
-    };
-  }, []);
-
-}
-
 export default function Sidebar() {
         return (
           <div>
@@ -42,28 +24,21 @@ export default function Sidebar() {
                 </div>
                 <nav className="sidebar-nav">
                   <a href="/" className="nav-item {% if request.path == '/' %}active{% endif %}">
-                    <Pathing path="home" />
                     <span>HOME</span>
                   </a>
                   <a href="/explore" className="nav-item {% if request.path == '/explore' %}active{% endif %}">
-                    <Pathing path="explore" />
                     <span>EXPLORE</span>
                   </a>
-                  <a href="/replies" className="nav-item">
-                    <Pathing path="replies" />
+                  <a href="/replies.js" className="nav-item">
                     <span>REPLIES</span>
                   </a>
                   <a href="{% if 'username' in session %}/@{{ session.username }}{% else %}/register{% endif %}" className="nav-item {% if '/@' in request.path and '/followers' not in request.path and '/following' not in request.path %}active{% endif %}">
-                    <Pathing path="user" />
                     <span>PROFILE</span>
                   </a>
-                  <a href="/settings" className="nav-item {% if '/settings' in request.path %}active{% endif %}">
-                    <Pathing path="settings" />
+                  <a href="/settings.js" className="nav-item {% if '/settings' in request.path %}active{% endif %}">
                     <span>SETTINGS</span>
                   </a>
-                  <a href="/login" className="nav-item" style={{marginTop: 'auto'}}>
-                    <Pathing path="login" />
-                    {Pathing() === '/login' ? 'active' : ''}
+                  <a href="/login.js" className="nav-item" style={{marginTop: 'auto'}}>
                     <span>LOGIN</span>
                   </a>
                 </nav>

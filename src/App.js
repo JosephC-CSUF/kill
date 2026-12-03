@@ -6,20 +6,37 @@ import Register from './register.js';
 
 import Sidebar from './sidebar.js';
 
+
 const App = () => {
-  const [activePath, setActivePath] = useState(null);
-  const handlePathChange = (path) => {
-    setActivePath(path);
-  };
-  return (
-    <div className="app">
-      <Sidebar activePath={activePath} onPathChange={handlePathChange} />
-      <div className="content">
-        {activePath === '/login' && <Feed />}
-        {activePath === '/register' && <Register />}
-        {activePath === '/' && <Login />}
-      </div>
-    </div>
-  );
+  const [url] = useState(window.location.href);
+
+  switch (url) {
+    case "http://localhost:3000/feed.js":
+      return (
+        <div className="app">
+            <Login />
+        </div>
+      );
+    case "http://localhost:3000/login.js":
+      return (
+        <div className="app">
+          <Login />
+        </div>
+      );
+    case "http://localhost:3000/register.js":
+      return (
+        <div className="app">
+          <Register />
+        </div>
+      );
+    default:
+      return (
+        <div className="app">
+          <Sidebar />
+          <Feed />
+        </div>
+      );
+  }
 }
+
 export default App;
