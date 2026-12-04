@@ -1,47 +1,73 @@
+import React, { useState } from 'react';
 import './App.css';
-import React, {useState} from 'react';
-import Feed from './feed.js';
-import Login from './login.js';
-import Register from './register.js';
 
-import Sidebar from './sidebar.js';
+import Feed from './feed';
+import Login from './login';
+import Register from './register';
+import Sidebar from './sidebar';
 
+import { currentUser, logoutUser } from './storage';
 
-const App = () => {
-  const [url] = useState(window.location.href);
-  const [token, setToken] = useState();
+export default function App() {
+  const [user, setUser] = useState(currentUser);
+  const [page, setPage] = useState('HOME');
+  const [showRegister, setShowRegister] = useState(false);
 
-  if(!token){
-    return <Login setToken={setToken}/> 
+  function handleLogout() {
+    logoutUser();
+    setUser(null);
+    setPage('HOME');
+    setShowRegister(false);
   }
 
-  switch (url) {
-    case "http://localhost:3000/feed.js":
+  if (!user) {
+    if (showRegister) {
       return (
-        <div className="app">
-            <Login />
-        </div>
+        <Register
+          showLogin={() => setShowRegister(false)}
+        />
       );
-    case "http://localhost:3000/login.js":
-      return (
-        <div className="app">
-          <Login />
-        </div>
-      );
-    case "http://localhost:3000/register.js":
-      return (
-        <div className="app">
-          <Register />
-        </div>
-      );
-    default:
-      return (
-        <div className="app">
-          <Sidebar />
-          <Feed />
-        </div>
-      );
+    }
+
+    return (
+      <Login
+        setUser={setUser}
+        showRegister={() => setShowRegister(true)}
+      />
+    );
   }
+
+  return (
+    <div className="app-layout">
+
+      <Sidebar
+        page={page}
+        setPage={setPage}
+        handleLogout={handleLogout}
+      />
+
+      <main className="main-content">
+
+        <header className="main-header">
+          <h1>{page}</h1>
+        </header>
+
+        <div className="content-scroll">
+
+          {page === 'HOME' && (
+            <Feed user={user} />
+          )}
+
+          {page !== 'HOME' && (
+            <div className="empty-state">
+              <p>{page} is not implemented yet.</p>
+            </div>
+          )}
+
+        </div>
+
+      </main>
+
+    </div>
+  );
 }
-
-export default App;

@@ -1,8 +1,27 @@
 import { render, screen } from '@testing-library/react';
 import App from './App';
 
-test('renders learn react link', () => {
+beforeEach(() => {
+  localStorage.clear();
+  sessionStorage.clear();
+});
+
+test('renders the login page', () => {
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+
+  expect(
+    screen.getByText('Welcome back')
+  ).toBeInTheDocument();
+
+  expect(
+    screen.getByRole('button', { name: 'Login' })
+  ).toBeInTheDocument();
+});
+
+test('renders the registration option', () => {
+  render(<App />);
+
+  expect(
+    screen.getByRole('button', { name: 'Register instead' })
+  ).toBeInTheDocument();
 });
